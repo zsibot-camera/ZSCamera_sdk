@@ -12,7 +12,7 @@ zscamera-<kind>-<version>-<os>-<arch>-<target>[-<variant>].tar.gz
 | 字段 | 取值 | 说明 |
 |---|---|---|
 | `kind` | `sdk` / `runtime` / `tools` / `models` | 包类型 |
-| `version` | `1.0.1`、`1.0.2-rc.1` | 不带 `v` 前缀；tag 才带 `v` |
+| `version` | `1.0.4`、`1.1.0-rc.1` | 不带 `v` 前缀；tag 才带 `v` |
 | `os` | `linux` | 当前只发布 Linux |
 | `arch` | `x86_64` / `aarch64` | host 为 x86_64，板端为 aarch64 |
 | `target` | `host` / `orin-nx` / `agx-thor` / `rv1126b` | 一个包只服务一个目标 |
@@ -21,10 +21,10 @@ zscamera-<kind>-<version>-<os>-<arch>-<target>[-<variant>].tar.gz
 示例：
 
 ```text
-zscamera-sdk-1.0.1-linux-aarch64-agx-thor-dev.tar.gz
-zscamera-runtime-1.0.1-linux-aarch64-agx-thor.tar.gz
-zscamera-tools-1.0.1-linux-aarch64-agx-thor.tar.gz
-zscamera-models-1.0.1-agx-thor.tar.gz
+zscamera-sdk-1.0.4-linux-aarch64-agx-thor-dev.tar.gz
+zscamera-runtime-1.0.4-linux-aarch64-agx-thor.tar.gz
+zscamera-tools-1.0.4-linux-aarch64-agx-thor.tar.gz
+zscamera-models-1.0.4-agx-thor.tar.gz
 ```
 
 禁止的命名：
@@ -101,18 +101,18 @@ LICENSE  NOTICE
 ```json
 {
   "schema": 1,
-  "latest": "1.0.1",
+  "latest": "1.0.4",
   "releases": [
     {
-      "version": "1.0.1",
-      "tag": "v1.0.1",
-      "date": "2026-11-23",
+      "version": "1.0.4",
+      "tag": "v1.0.4",
+      "date": "2026-12-08",
       "protocol": 2,
       "status": "stable",
-      "targets": ["host", "orin-nx", "agx-thor"],
+      "targets": ["host", "agx-thor"],
       "assets": [
         {
-          "name": "zscamera-sdk-1.0.1-linux-aarch64-agx-thor-dev.tar.gz",
+          "name": "zscamera-sdk-1.0.4-linux-aarch64-agx-thor-dev.tar.gz",
           "kind": "sdk",
           "target": "agx-thor",
           "os": "linux",
@@ -143,15 +143,15 @@ LICENSE  NOTICE
 每个 Release 附带一个 `SHA256SUMS`，覆盖该版本所有资产：
 
 ```text
-<sha256>  zscamera-sdk-1.0.1-linux-aarch64-agx-thor-dev.tar.gz
-<sha256>  zscamera-runtime-1.0.1-linux-aarch64-agx-thor.tar.gz
+<sha256>  zscamera-sdk-1.0.4-linux-aarch64-agx-thor-dev.tar.gz
+<sha256>  zscamera-runtime-1.0.4-linux-aarch64-agx-thor.tar.gz
 ...
 ```
 
 生成方式：
 
 ```bash
-cd dist/1.0.1
+cd dist/1.0.4
 sha256sum zscamera-* > SHA256SUMS
 sha256sum -c SHA256SUMS
 ```
@@ -168,7 +168,7 @@ sha256sum -c SHA256SUMS
 
 ```text
 dist/
-└── 1.0.1/
+└── 1.0.4/
     ├── zscamera-sdk-...
     ├── zscamera-runtime-...
     ├── zscamera-tools-...

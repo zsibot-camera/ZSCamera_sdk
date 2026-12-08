@@ -1,7 +1,75 @@
 {
   "schema": 1,
-  "latest": "1.0.1",
+  "latest": "1.0.4",
   "releases": [
+    {
+      "version": "1.0.4",
+      "tag": "v1.0.4",
+      "date": "2026-12-08",
+      "protocol": 2,
+      "status": "stable",
+      "targets": [
+        "host",
+        "agx-thor"
+      ],
+      "assets": [
+        {
+          "name": "zscamera-runtime-1.0.4-linux-aarch64-agx-thor.tar.gz",
+          "kind": "runtime",
+          "target": "agx-thor",
+          "os": "linux",
+          "arch": "aarch64",
+          "size": 590164,
+          "sha256": "9b8641df3a1339d7e65c91781a00ee7cbd3f8e9a07b1ecbe32b948e520eb6c8d",
+          "min_system": "JetPack 7.x / L4T 39.x",
+          "model_version": null
+        },
+        {
+          "name": "zscamera-sdk-1.0.4-linux-aarch64-agx-thor-dev.tar.gz",
+          "kind": "sdk",
+          "target": "agx-thor",
+          "os": "linux",
+          "arch": "aarch64",
+          "size": 960090,
+          "sha256": "ed3b2198bfb6fce20cada5d3b98f96e3251cfb3bec4ef141dec6c4bcc989161b",
+          "min_system": "JetPack 7.x / L4T 39.x",
+          "model_version": null
+        },
+        {
+          "name": "zscamera-sdk-1.0.4-linux-x86_64-host-dev.tar.gz",
+          "kind": "sdk",
+          "target": "host",
+          "os": "linux",
+          "arch": "x86_64",
+          "size": 901381,
+          "sha256": "fdab4264c0f698841aec30a37803bd1f802f74ac8d4b573e0031d1f6e5483cca",
+          "min_system": "Ubuntu 22.04+ (x86_64)",
+          "model_version": null
+        },
+        {
+          "name": "zscamera-tools-1.0.4-linux-aarch64-agx-thor.tar.gz",
+          "kind": "tools",
+          "target": "agx-thor",
+          "os": "linux",
+          "arch": "aarch64",
+          "size": 684455,
+          "sha256": "dc0b41067a2f3291bca1aa0e23828b18b703d68c942713ea77b2ebba335d4bdf",
+          "min_system": "JetPack 7.x / L4T 39.x",
+          "model_version": null
+        },
+        {
+          "name": "zscamera-tools-1.0.4-linux-x86_64-host.tar.gz",
+          "kind": "tools",
+          "target": "host",
+          "os": "linux",
+          "arch": "x86_64",
+          "size": 659247,
+          "sha256": "d3388173a4d650f7c418179f3dfdd258efbd5c21f1c77f8742bd006ef3cc4a5a",
+          "min_system": "Ubuntu 22.04+ (x86_64)",
+          "model_version": null
+        }
+      ]
+    },
     {
       "version": "1.0.1",
       "tag": "v1.0.1",

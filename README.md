@@ -7,11 +7,12 @@
 > 这里只发布：公开 C++ 头文件、预编译库、板端程序、模型、配置、协议/使用文档和校验和。
 > 源码、测试、构建脚本和内部文档在内部研发仓库维护，不对外释放。
 
-当前版本：**v1.0.1**（2026-11-23）。下载：
-[GitHub Releases](https://github.com/zsibot-camera/ZSCamera_sdk/releases/tag/v1.0.1)。
+当前版本：**v1.0.4**（2026-12-08）。下载：
+[GitHub Releases](https://github.com/zsibot-camera/ZSCamera_sdk/releases/tag/v1.0.4)。
 
-本版发布 `host`、`orin-nx`、`agx-thor` 的 dev/runtime/tools 包。RV1126B 目标已支持
-构建，但 P3 板端验收完成前不发布公开包；公开包不随附模型/engine，许可确认后由
+本版发布 `host`、`agx-thor` 的 dev/runtime/tools 包；`orin-nx` 生产包需在
+Orin NX 板端重新构建验收后补发，当前继续使用 v1.0.1。RV1126B 目标已支持构建，
+但 P3 板端验收完成前不发布公开包；公开包不随附模型/engine，许可确认后由
 交付人员单独提供。
 
 ---
@@ -20,9 +21,9 @@
 
 | 目标代号 | 硬件 | 系统 / SDK | 采集 | 状态 |
 |---|---|---|---|---|
-| `host` | x86_64 Linux | Ubuntu 22.04+ | 回放/合成 | 已发布 1.0.1 |
-| `orin-nx` | Jetson Orin NX | JetPack 6.2 / L4T 36.x | V4L2 + VPI3 | 已发布 1.0.1（VPI 生产包） |
-| `agx-thor` | Jetson AGX Thor | JetPack 7.x / L4T 39.x | V4L2 + VPI4 | 已发布 1.0.1 |
+| `host` | x86_64 Linux | Ubuntu 22.04+ | 回放/合成 | 已发布 1.0.4 |
+| `orin-nx` | Jetson Orin NX | JetPack 6.2 / L4T 36.x | V4L2 + VPI3 | 已发布 1.0.1（1.0.4 待板端构建） |
+| `agx-thor` | Jetson AGX Thor | JetPack 7.x / L4T 39.x | V4L2 + VPI4 | 已发布 1.0.4 |
 | `rv1126b` | RV1126B | Buildroot Linux | V4L2 NV12 + RGA | 内部验证（P3 后发布） |
 
 > Orin NX 与 AGX Thor 的 VPI ABI、TensorRT engine 均不兼容，**不能共用一个包**。
@@ -41,7 +42,8 @@
 | agx-thor | `zscamera-sdk-<ver>-linux-aarch64-agx-thor-dev.tar.gz` | `zscamera-runtime-<ver>-linux-aarch64-agx-thor.tar.gz` | `zscamera-tools-<ver>-linux-aarch64-agx-thor.tar.gz` |
 | rv1126b | `zscamera-sdk-<ver>-linux-aarch64-rv1126b-dev.tar.gz` | `zscamera-runtime-<ver>-linux-aarch64-rv1126b.tar.gz` | `zscamera-tools-<ver>-linux-aarch64-rv1126b.tar.gz` |
 
-> v1.0.1 实际发布 host / orin-nx / agx-thor；rv1126b 包在 P3 板端验收后发布。
+> v1.0.4 实际发布 host / agx-thor；orin-nx 1.0.4 待 Orin NX 板端构建验收后补发，
+> 在此之前使用 v1.0.1 的 orin-nx 资产。rv1126b 包在 P3 板端验收后发布。
 > 公开包不包含模型/engine，runtime 的 `models/README.md` 说明获取方式。
 
 选择规则：

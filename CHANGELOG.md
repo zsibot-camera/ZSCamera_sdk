@@ -3,6 +3,39 @@
 本文件遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 格式，
 版本号遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
+## [1.0.4] - 2026-12-08
+
+1.0.2 / 1.0.3 为内部迭代版本，未单独公开发布；本版汇总 1.0.1 以来的改动并加入
+标定修复。本版发布 `host`、`agx-thor` 的 dev/runtime/tools 包；Orin NX 生产包
+需在 Orin NX 板端重新构建验收后补发，当前继续使用 v1.0.1。
+
+### Added
+
+- 深度模型档位运行时热切换：`depth.model.get` 查询实际/配置档位、可用档位与
+  当前模型；`depth.model.set` 先加载并校验新 engine，成功后落盘并热切换。
+  采集、彩色流与校正不中断，换引擎失败时保持旧引擎。
+- 深度模型三档（`light` / `balanced` / `performance`）及 `depth.model.<tier>`
+  配置；`zscamera_stream` 与 ROS `source:=local` 共用同一套解析逻辑。
+- 板端无 `nvidia` 账号时的 ROS 服务启动修复：优先使用 `robot`，写
+  `zscamera-ros.service.d/20-account.conf`，Fast DDS 共享内存同账号运行。
+
+### Fixed
+
+- 标定只认模组 UVC1 Flash：AGX Thor 默认配置移除 `rectify.calibration_file`
+  JSON 回退，不再借用别的模组标定。
+- Flash 读失败或记录损坏不再导致启动失败：跳过校正继续出流，META 标记
+  `calibration.valid=false`；未标定时不启用校正，`fx`/`baseline` 不再回退到
+  示例常量，米制深度保持无效（0），不输出错误尺度。
+- 显式配置的 `rectify.calibration_file` 仍要求可读，读不到时启动失败并给出路径。
+- Orin NX 深度默认限速 5 FPS，双目配对门限调整到 33 ms（小于 33.33 ms 帧周期）。
+
+### Compatibility
+
+- SDK 1.0.4，UVDP proto 2（与 1.0.1 相同）；最低工具版本 ZSViewer 2.1.4。
+- AGX Thor：JetPack 7.x / L4T 39.x，VPI 4.x，TensorRT 10.x。
+- Orin NX：本版未出包，继续使用 v1.0.1（JetPack 6.2 / L4T 36.x，VPI 3.x）。
+- 详细矩阵见 `docs/compatibility.md`。
+
 ## [1.0.1] - 2026-11-23
 
 首个统一 ZSCamera SDK 公开发布。SDK 覆盖 RV1126B / Orin NX / AGX Thor，

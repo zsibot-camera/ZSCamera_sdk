@@ -5,8 +5,9 @@
 
 ## 1. 当前发布矩阵
 
-> 当前发布：**SDK 1.0.1（2026-11-23）**。本版发布 host / orin-nx / agx-thor；
-> RV1126B 目标源码已支持，P3 板端验收前不发布公开包。
+> 当前发布：**SDK 1.0.4（2026-12-08）**。本版发布 host / agx-thor；Orin NX
+> 生产包需在 Orin NX 板端重新构建验收后补发（当前继续使用 1.0.1）；RV1126B
+> 目标源码已支持，P3 板端验收前不发布公开包。
 
 | SDK | UVDP | 目标 | 系统 | 内核 | VPI | TensorRT | CUDA | RKNN / MPP | 模型 | ZSViewer |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -79,6 +80,8 @@
 
 | 日期 | SDK | 目标 | 系统 | 工具 | 结果 | 备注 |
 |---|---|---|---|---|---|---|
+| 2026-12-08 | 1.0.4 | host | Ubuntu 22.04 x86_64 | — | ctest 32/32 | 无硬件依赖 |
+| 2026-12-08 | 1.0.4 | agx-thor | JetPack 7.x / L4T 39.x | ZSViewer 2.1.4 | 板端原生构建 + ctest 32/32；Flash 标定出流、未标定 `calibration.valid=false` 降级出流 | 标定只认模组 Flash；未标定时校正关闭、深度无效 |
 | 2026-11-23 | 1.0.1 | host | Ubuntu 22.04 x86_64 | — | ctest 32/32 | 无硬件依赖 |
 | 2026-11-23 | 1.0.1 | orin-nx | JetPack 6.2 / L4T 36.x | — | 构建 + ctest 32/32；`build.vpi=true` | 本版未做相机 smoke |
 | 2026-11-23 | 1.0.1 | agx-thor | JetPack 7.x / L4T 39.x | ZSViewer 2.1.4 | 双目 30 fps、深度 10 fps、`u16_mm_zlib`，probe 15 帧无丢帧 | SOF 30.000 fps；新模组双路固定差 3.39 ms（AE 曝光差，待模组侧同步） |

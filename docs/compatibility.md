@@ -5,13 +5,14 @@
 
 ## 1. 当前发布矩阵
 
-> 当前发布：**SDK 1.1.0（2026-12-21）**。本版发布 host / s100；AGX Thor 继续
+> 当前发布：**SDK 1.0.5（2026-12-21）**。本版发布 host / s100；AGX Thor 继续
 > 使用 1.0.4，Orin NX 继续使用 1.0.1（生产包需在 Orin NX 板端重新构建验收后补发）；
 > RV1126B 目标源码已支持，P3 板端验收前不发布公开包。
 
 | SDK | UVDP | 目标 | 系统 | 内核 | VPI | TensorRT | CUDA | RKNN / MPP | 模型 | ZSViewer |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 1.0.x | 2 | host | Ubuntu 22.04+ | — | — | — | — | — | 桩/回放 | 2.1.4 |
+| 1.0.x | 2 | s100 | RDK S100P V1P0 / Ubuntu 22.04.5 | 6.1.158-rt | — | — | — | hbDNN 3.13.6 / BPU 2.2.15 / JPU | 不随公开包（`.hbm` 需单独获取） | 2.1.5 |
 | 1.0.x | 2 | orin-nx | JetPack 6.2 / L4T 36.x | 5.15 | 3.x | 10.x | 12.x | — | 不随公开包 | 2.1.4 |
 | 1.0.x | 2 | agx-thor | JetPack 7.x / L4T 39.x | 6.8 | 4.x | 10.x | 13.x | — | 不随公开包 | 2.1.4 |
 | 1.0.x | 2 | rv1126b | Buildroot Linux | 5.10 | — | — | — | RKNN 2.x / MPP 1.x | 待交付（内部验证） | 2.1.4 |
@@ -79,15 +80,15 @@
 ## 5. 工具兼容
 
 - ZSViewer 通过 UVDP v2 连接；连接后以 `HELLO_ACK`/`META` 的能力声明为准，不按板型写死。
-- 本版最低 ZSViewer 版本：S100 **2.2.0**（含 s100 探测与界面适配）；其他目标 **2.1.4**。
+- 本版最低 ZSViewer 版本：S100 **2.1.5**（含 s100 探测与界面适配）；其他目标 **2.1.4**。
 - 控制方法新增时，旧工具应忽略未知能力；删除/改变语义时升 SDK major。
 
 ## 6. 兼容性验证记录
 
 | 日期 | SDK | 目标 | 系统 | 工具 | 结果 | 备注 |
 |---|---|---|---|---|---|---|
-| 2026-12-21 | 1.1.0 | host | Ubuntu 22.04 x86_64 | ZSViewer 2.2.0（协议兼容） | ctest 33/33；5 包内容/路径/校验检查 + find_package 编译通过 | S100 主机桩返回 BackendNotAvailable |
-| 2026-12-21 | 1.1.0 | s100 | RDK S100P / Ubuntu 22.04.5 / kernel 6.1.158-rt | ZSViewer 2.2.0 | 原生构建 ctest 33/33；双 OG02D10 1920×1280 NV12 30 fps，彩色 JPU 30 fps，深度 640×352 `u16_mm_zlib` 15 fps、`dropped=0`，有效像素约 100% | FSYNC skew≈18 µs；临时标定，仅证明链路/格式；GDC/VDSP 校准路径不可用→CPU NV12 remap（LEVEL 3） |
+| 2026-12-21 | 1.0.5 | host | Ubuntu 22.04 x86_64 | ZSViewer 2.1.5（协议兼容） | ctest 33/33；5 包内容/路径/校验检查 + find_package 编译通过 | S100 主机桩返回 BackendNotAvailable |
+| 2026-12-21 | 1.0.5 | s100 | RDK S100P / Ubuntu 22.04.5 / kernel 6.1.158-rt | ZSViewer 2.1.5 | 原生构建 ctest 33/33；双 OG02D10 1920×1280 NV12 30 fps，彩色 JPU 30 fps，深度 640×352 `u16_mm_zlib` 15 fps、`dropped=0`，有效像素约 100% | FSYNC skew≈18 µs；临时标定，仅证明链路/格式；GDC/VDSP 校准路径不可用→CPU NV12 remap（LEVEL 3） |
 | 2026-12-08 | 1.0.4 | host | Ubuntu 22.04 x86_64 | — | ctest 32/32 | 无硬件依赖 |
 | 2026-12-08 | 1.0.4 | agx-thor | JetPack 7.x / L4T 39.x | ZSViewer 2.1.4 | 板端原生构建 + ctest 32/32；Flash 标定出流、未标定 `calibration.valid=false` 降级出流 | 标定只认模组 Flash；未标定时校正关闭、深度无效 |
 | 2026-11-23 | 1.0.1 | host | Ubuntu 22.04 x86_64 | — | ctest 32/32 | 无硬件依赖 |

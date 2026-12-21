@@ -7,8 +7,8 @@
 > 这里只发布：公开 C++ 头文件、预编译库、板端程序、模型、配置、协议/使用文档和校验和。
 > 源码、测试、构建脚本和内部文档在内部研发仓库维护，不对外释放。
 
-当前版本：**v1.1.0**（2026-12-21）。下载：
-[GitHub Releases](https://github.com/zsibot-camera/ZSCamera_sdk/releases/tag/v1.1.0)。
+当前版本：**v1.0.5**（2026-12-21）。下载：
+[GitHub Releases](https://github.com/zsibot-camera/ZSCamera_sdk/releases/tag/v1.0.5)。
 
 本版发布 `host`、`s100` 的 dev/runtime/tools 包；`agx-thor` 继续使用 v1.0.4，
 `orin-nx` 生产包需在 Orin NX 板端重新构建验收后补发，当前继续使用 v1.0.1。
@@ -21,10 +21,10 @@ engine、S100 `.hbm` 与任何标定文件；S100 当前模组需先完成正式
 
 | 目标代号 | 硬件 | 系统 / SDK | 采集 | 状态 |
 |---|---|---|---|---|
-| `host` | x86_64 Linux | Ubuntu 22.04+ | 回放/合成 | 已发布 1.1.0 |
-| `s100` | D-Robotics RDK S100P | Ubuntu 22.04.5 / kernel 6.1.158-rt | V4L2 NV12 + CPU 校正 + BPU | 已发布 1.1.0 |
+| `host` | x86_64 Linux | Ubuntu 22.04+ | 回放/合成 | 已发布 1.0.5 |
+| `s100` | D-Robotics RDK S100P | Ubuntu 22.04.5 / kernel 6.1.158-rt | V4L2 NV12 + CPU 校正 + BPU | 已发布 1.0.5 |
 | `orin-nx` | Jetson Orin NX | JetPack 6.2 / L4T 36.x | V4L2 + VPI3 | 已发布 1.0.1（1.0.4+ 待板端构建） |
-| `agx-thor` | Jetson AGX Thor | JetPack 7.x / L4T 39.x | V4L2 + VPI4 | 已发布 1.0.4（1.1.0 未重建） |
+| `agx-thor` | Jetson AGX Thor | JetPack 7.x / L4T 39.x | V4L2 + VPI4 | 已发布 1.0.4（1.0.5 未重建） |
 | `rv1126b` | RV1126B | Buildroot Linux | V4L2 NV12 + RGA | 内部验证（P3 后发布） |
 
 > Orin NX 与 AGX Thor 的 VPI ABI、TensorRT engine 均不兼容，**不能共用一个包**。
@@ -45,7 +45,7 @@ engine、S100 `.hbm` 与任何标定文件；S100 当前模组需先完成正式
 | agx-thor | `zscamera-sdk-<ver>-linux-aarch64-agx-thor-dev.tar.gz` | `zscamera-runtime-<ver>-linux-aarch64-agx-thor.tar.gz` | `zscamera-tools-<ver>-linux-aarch64-agx-thor.tar.gz` |
 | rv1126b | `zscamera-sdk-<ver>-linux-aarch64-rv1126b-dev.tar.gz` | `zscamera-runtime-<ver>-linux-aarch64-rv1126b.tar.gz` | `zscamera-tools-<ver>-linux-aarch64-rv1126b.tar.gz` |
 
-> v1.1.0 实际发布 host / s100；agx-thor 继续使用 v1.0.4，orin-nx 继续使用
+> v1.0.5 实际发布 host / s100；agx-thor 继续使用 v1.0.4，orin-nx 继续使用
 > v1.0.1。rv1126b 包在 P3 板端验收后发布。公开包不包含模型/engine/S100 `.hbm`/
 > 标定文件，runtime 的 `models/README.md` 说明获取方式；S100 还需单独提供当前
 > 模组标定 JSON。
@@ -166,8 +166,8 @@ dev 包提供静态库 `libzscamera.a` 与 CMake 配置，客户程序静态链�
 
 | SDK | UVDP | 目标 | 系统 | VPI | TensorRT | RKNN | 模型 | ZSViewer |
 |---|---|---|---|---|---|---|---|---|
-| 1.1.0 | 2 | host | Ubuntu 22.04+ | — | — | — | 桩/回放 | 2.2.0 |
-| 1.1.0 | 2 | s100 | RDK S100P / Ubuntu 22.04.5 / kernel 6.1.158-rt | — | — | —（BPU 2.2.15 / JPU） | 不随公开包（`.hbm`） | 2.2.0 |
+| 1.0.5 | 2 | host | Ubuntu 22.04+ | — | — | — | 桩/回放 | 2.1.5 |
+| 1.0.5 | 2 | s100 | RDK S100P / Ubuntu 22.04.5 / kernel 6.1.158-rt | — | — | —（BPU 2.2.15 / JPU） | 不随公开包（`.hbm`） | 2.1.5 |
 | 1.0.x | 2 | host | Ubuntu 22.04+ | — | — | — | 桩/回放 | 2.1.4 |
 | 1.0.x | 2 | orin-nx | JetPack 6.2 / L4T 36.x | 3.x | 10.x | — | 不随公开包 | 2.1.4 |
 | 1.0.x | 2 | agx-thor | JetPack 7.x / L4T 39.x | 4.x | 10.x | — | 不随公开包 | 2.1.4 |

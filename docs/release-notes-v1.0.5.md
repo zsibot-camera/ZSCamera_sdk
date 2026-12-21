@@ -1,8 +1,8 @@
-# ZSCamera SDK v1.1.0
+# ZSCamera SDK v1.0.5
 
 发布日期：2026-12-21
 协议版本：UVDP 2
-最低工具版本：ZSViewer **2.2.0**（S100 必需；其他目标仍可用 2.1.4+）
+最低工具版本：ZSViewer **2.1.5**（S100 必需；其他目标仍可用 2.1.4+）
 
 本版新增 **D-Robotics RDK S100P** 平台适配与 `s100` 目标交付包，并同步重建
 `host` 包。`agx-thor` 继续使用 v1.0.4，`orin-nx` 继续使用 v1.0.1（本版未在对应
@@ -12,18 +12,18 @@
 
 | 目标 | SDK 开发包 | 运行时包 | 工具包 |
 |---|---|---|---|
-| host | `zscamera-sdk-1.1.0-linux-x86_64-host-dev.tar.gz` | — | `zscamera-tools-1.1.0-linux-x86_64-host.tar.gz` |
-| s100 | `zscamera-sdk-1.1.0-linux-aarch64-s100-dev.tar.gz` | `zscamera-runtime-1.1.0-linux-aarch64-s100.tar.gz` | `zscamera-tools-1.1.0-linux-aarch64-s100.tar.gz` |
+| host | `zscamera-sdk-1.0.5-linux-x86_64-host-dev.tar.gz` | — | `zscamera-tools-1.0.5-linux-x86_64-host.tar.gz` |
+| s100 | `zscamera-sdk-1.0.5-linux-aarch64-s100-dev.tar.gz` | `zscamera-runtime-1.0.5-linux-aarch64-s100.tar.gz` | `zscamera-tools-1.0.5-linux-aarch64-s100.tar.gz` |
 
 校验：下载 `SHA256SUMS` 后执行 `sha256sum -c SHA256SUMS`；资产清单见
-`v1.1.0.json`（与仓库 `manifests/v1.1.0.json` 一致）。
+`v1.0.5.json`（与仓库 `manifests/v1.0.5.json` 一致）。
 
 ## 兼容性
 
 | 目标 | 系统 | 加速/运行时 | 模型 | 工具 |
 |---|---|---|---|---|
-| host | Ubuntu 22.04+ (x86_64) | 无硬件后端（桩/回放） | — | ZSViewer 2.2.0 |
-| s100 | RDK S100P V1P0 / Ubuntu 22.04.5 / kernel 6.1.158-rt | Horizon BPU 2.2.15（hbDNN 3.13.6，单核 `nash-e`）+ JPU | `dstereo_s100_320_640_352_v2.4.hbm`（不随公开包） | ZSViewer 2.2.0 |
+| host | Ubuntu 22.04+ (x86_64) | 无硬件后端（桩/回放） | — | ZSViewer 2.1.5 |
+| s100 | RDK S100P V1P0 / Ubuntu 22.04.5 / kernel 6.1.158-rt | Horizon BPU 2.2.15（hbDNN 3.13.6，单核 `nash-e`）+ JPU | `dstereo_s100_320_640_352_v2.4.hbm`（不随公开包） | ZSViewer 2.1.5 |
 
 ## 新增
 
@@ -63,15 +63,16 @@
 - 主机：`ctest` 33/33 通过。
 - S100 板端（原生构建，BPU+JPU）：`ctest` 33/33 通过；双 OG02D10 1920×1280 NV12
   30 fps，GMSL2 FSYNC skew 实测约 18 µs；实时流彩色 30 fps（`jpeg=jpu`）、深度
-  15 fps、`dropped=0`；ZSViewer 2.2.0 自动识别 `s100`，快照/录制链路通过。
+  15 fps、`dropped=0`；ZSViewer 2.1.5 自动识别 `s100`，快照/录制链路通过。
 - 交付包检查：`tar -tzf` 无 `src/`、`tests/`、`scripts/`、`CMakeCache.txt`、
   `.debug`；包内文档无内部路径；host dev 包 `find_package(zscamera)` 最小程序
-  编译运行输出 `zscamera 1.1.0 platform=s100`；`SHA256SUMS` 自检通过。
+  编译运行输出 `zscamera 1.0.5`，s100 dev 包在 RDK S100P 上编译运行输出
+  `zscamera 1.0.5 platform=s100`；`SHA256SUMS` 自检通过。
 
 ## 升级说明
 
 - UVDP 协议仍为 v2，与 SDK 1.0.x 客户端/工具兼容；S100 识别与界面需 ZSViewer
-  2.2.0（2.1.4 及更早版本会把 S100 当 Orin 处理，不应交付客户用于 S100）。
+  2.1.5（2.1.4 及更早版本会把 S100 当 Orin 处理，不应交付客户用于 S100）。
 - Orin NX / AGX Thor / RV1126B 的既有配置与模型无需变更；`agx-thor` 当前仍用
   v1.0.4、`orin-nx` 仍用 v1.0.1。模型/engine 未重新生成。
 - S100 部署需准备当前模组标定 JSON 与对应 `.hbm` 模型，按 `docs/platform-s100.md`

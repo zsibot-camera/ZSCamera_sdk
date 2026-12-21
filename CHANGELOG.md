@@ -3,7 +3,7 @@
 本文件遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 格式，
 版本号遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
-## [1.1.0] - 2026-12-21
+## [1.0.5] - 2026-12-21
 
 ### Added
 
@@ -21,7 +21,7 @@
 
 ### Compatibility
 
-- SDK 1.1.0，UVDP proto 2（与 1.0.x 相同）；S100 最低工具版本 ZSViewer 2.2.0，
+- SDK 1.0.5，UVDP proto 2（与 1.0.x 相同）；S100 最低工具版本 ZSViewer 2.1.5，
   其他目标最低 ZSViewer 2.1.4。
 - S100：RDK S100P V1P0 / Ubuntu 22.04.5 / 内核 6.1.158-rt，Horizon BPU 单核
   `nash-e`（hbDNN 3.13.6 / BPU lib 2.2.15）、JPU（`/dev/jpu`）。
@@ -53,7 +53,7 @@
   独立推理约 10.3–11.2 ms，深度有效像素约 100%（临时标定）。
 - 包检查：5 个资产无 `src/`、`tests/`、`scripts/`、`CMakeCache.txt`、`.debug`、
   内部路径；host dev 包 `find_package(zscamera)` 编译运行输出
-  `zscamera 1.1.0 platform=s100`。
+  `zscamera 1.0.5 platform=s100`。
 
 ## [1.0.4] - 2026-12-08
 

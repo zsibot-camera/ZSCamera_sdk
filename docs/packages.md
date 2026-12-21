@@ -12,7 +12,7 @@ zscamera-<kind>-<version>-<os>-<arch>-<target>[-<variant>].tar.gz
 | 字段 | 取值 | 说明 |
 |---|---|---|
 | `kind` | `sdk` / `runtime` / `tools` / `models` | 包类型 |
-| `version` | `1.0.4`、`1.1.0-rc.1` | 不带 `v` 前缀；tag 才带 `v` |
+| `version` | `1.0.4`、`1.0.5-rc.1` | 不带 `v` 前缀；tag 才带 `v` |
 | `os` | `linux` | 当前只发布 Linux |
 | `arch` | `x86_64` / `aarch64` | host 为 x86_64，板端为 aarch64 |
 | `target` | `host` / `s100` / `orin-nx` / `agx-thor` / `rv1126b` | 一个包只服务一个目标 |
@@ -25,7 +25,7 @@ zscamera-sdk-1.0.4-linux-aarch64-agx-thor-dev.tar.gz
 zscamera-runtime-1.0.4-linux-aarch64-agx-thor.tar.gz
 zscamera-tools-1.0.4-linux-aarch64-agx-thor.tar.gz
 zscamera-models-1.0.4-agx-thor.tar.gz
-zscamera-runtime-1.1.0-linux-aarch64-s100.tar.gz
+zscamera-runtime-1.0.5-linux-aarch64-s100.tar.gz
 ```
 
 禁止的命名：

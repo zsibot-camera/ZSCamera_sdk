@@ -1,0 +1,68 @@
+{
+  "version": "1.1.0",
+  "tag": "v1.1.0",
+  "date": "2026-12-21",
+  "protocol": 2,
+  "status": "stable",
+  "targets": [
+    "host",
+    "s100"
+  ],
+  "assets": [
+    {
+      "name": "zscamera-runtime-1.1.0-linux-aarch64-s100.tar.gz",
+      "kind": "runtime",
+      "target": "s100",
+      "os": "linux",
+      "arch": "aarch64",
+      "size": 579797,
+      "sha256": "b2aaa57a2f20b0f550392e6beb1d24c8338950cd1bf7ca72db8cf3b25032baa0",
+      "min_system": "RDK S100P / Ubuntu 22.04.5 (Horizon BPU 2.2.15, JPU)",
+      "model_version": null
+    },
+    {
+      "name": "zscamera-sdk-1.1.0-linux-aarch64-s100-dev.tar.gz",
+      "kind": "sdk",
+      "target": "s100",
+      "os": "linux",
+      "arch": "aarch64",
+      "size": 943406,
+      "sha256": "be4344f48f572bc028b1c475536893f085d432c0284b51a805c54509a7c3bbe8",
+      "min_system": "RDK S100P / Ubuntu 22.04.5 (Horizon BPU 2.2.15, JPU)",
+      "model_version": null
+    },
+    {
+      "name": "zscamera-sdk-1.1.0-linux-x86_64-host-dev.tar.gz",
+      "kind": "sdk",
+      "target": "host",
+      "os": "linux",
+      "arch": "x86_64",
+      "size": 914793,
+      "sha256": "77a258956e7c84347d32aefeedcdaba2c30e7ed64d2570bc6e2c5a6bdb3462c0",
+      "min_system": "Ubuntu 22.04+ (x86_64)",
+      "model_version": null
+    },
+    {
+      "name": "zscamera-tools-1.1.0-linux-aarch64-s100.tar.gz",
+      "kind": "tools",
+      "target": "s100",
+      "os": "linux",
+      "arch": "aarch64",
+      "size": 648675,
+      "sha256": "53644ef5971e7a37a2b4610cb0bd5a71aca38e1fcbab732eac26c46d2ca033b8",
+      "min_system": "RDK S100P / Ubuntu 22.04.5 (Horizon BPU 2.2.15, JPU)",
+      "model_version": null
+    },
+    {
+      "name": "zscamera-tools-1.1.0-linux-x86_64-host.tar.gz",
+      "kind": "tools",
+      "target": "host",
+      "os": "linux",
+      "arch": "x86_64",
+      "size": 668314,
+      "sha256": "4685497125d3bd368ac041c15ea81dc2db67bb311b60a957460610030709e350",
+      "min_system": "Ubuntu 22.04+ (x86_64)",
+      "model_version": null
+    }
+  ]
+}

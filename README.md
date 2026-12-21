@@ -1,19 +1,19 @@
 # ZSCamera SDK（交付仓库）
 
 智身科技（GENISOM AI）视觉传感器团队的统一相机与双目深度 SDK **二进制交付仓库**，
-支持 RV1126B、Jetson Orin NX、Jetson AGX Thor。
+支持 RV1126B、Jetson Orin NX、Jetson AGX Thor 与 D-Robotics RDK S100P。
 
 > **本仓库不包含 SDK 实现源码。**
 > 这里只发布：公开 C++ 头文件、预编译库、板端程序、模型、配置、协议/使用文档和校验和。
 > 源码、测试、构建脚本和内部文档在内部研发仓库维护，不对外释放。
 
-当前版本：**v1.0.4**（2026-12-08）。下载：
-[GitHub Releases](https://github.com/zsibot-camera/ZSCamera_sdk/releases/tag/v1.0.4)。
+当前版本：**v1.1.0**（2026-12-21）。下载：
+[GitHub Releases](https://github.com/zsibot-camera/ZSCamera_sdk/releases/tag/v1.1.0)。
 
-本版发布 `host`、`agx-thor` 的 dev/runtime/tools 包；`orin-nx` 生产包需在
-Orin NX 板端重新构建验收后补发，当前继续使用 v1.0.1。RV1126B 目标已支持构建，
-但 P3 板端验收完成前不发布公开包；公开包不随附模型/engine，许可确认后由
-交付人员单独提供。
+本版发布 `host`、`s100` 的 dev/runtime/tools 包；`agx-thor` 继续使用 v1.0.4，
+`orin-nx` 生产包需在 Orin NX 板端重新构建验收后补发，当前继续使用 v1.0.1。
+RV1126B 目标已支持构建，但 P3 板端验收完成前不发布公开包。公开包不随附模型、
+engine、S100 `.hbm` 与任何标定文件；S100 当前模组需先完成正式标定再用于精度验收。
 
 ---
 
@@ -21,13 +21,15 @@ Orin NX 板端重新构建验收后补发，当前继续使用 v1.0.1。RV1126B 
 
 | 目标代号 | 硬件 | 系统 / SDK | 采集 | 状态 |
 |---|---|---|---|---|
-| `host` | x86_64 Linux | Ubuntu 22.04+ | 回放/合成 | 已发布 1.0.4 |
-| `orin-nx` | Jetson Orin NX | JetPack 6.2 / L4T 36.x | V4L2 + VPI3 | 已发布 1.0.1（1.0.4 待板端构建） |
-| `agx-thor` | Jetson AGX Thor | JetPack 7.x / L4T 39.x | V4L2 + VPI4 | 已发布 1.0.4 |
+| `host` | x86_64 Linux | Ubuntu 22.04+ | 回放/合成 | 已发布 1.1.0 |
+| `s100` | D-Robotics RDK S100P | Ubuntu 22.04.5 / kernel 6.1.158-rt | V4L2 NV12 + CPU 校正 + BPU | 已发布 1.1.0 |
+| `orin-nx` | Jetson Orin NX | JetPack 6.2 / L4T 36.x | V4L2 + VPI3 | 已发布 1.0.1（1.0.4+ 待板端构建） |
+| `agx-thor` | Jetson AGX Thor | JetPack 7.x / L4T 39.x | V4L2 + VPI4 | 已发布 1.0.4（1.1.0 未重建） |
 | `rv1126b` | RV1126B | Buildroot Linux | V4L2 NV12 + RGA | 内部验证（P3 后发布） |
 
 > Orin NX 与 AGX Thor 的 VPI ABI、TensorRT engine 均不兼容，**不能共用一个包**。
-> 每个目标必须使用对应资产；版本不匹配时 SDK 会明确报错，不要强行混用。
+> S100 使用独立的 Horizon BPU `.hbm` 模型与 JPU 路径，也不能使用 Orin/Thor 的
+> engine 或标定。每个目标必须使用对应资产；版本不匹配时 SDK 会明确报错，不要强行混用。
 
 ---
 
@@ -38,13 +40,15 @@ Orin NX 板端重新构建验收后补发，当前继续使用 v1.0.1。RV1126B 
 | 目标 | SDK 开发包（集成） | 运行时包（板端） | 工具包（诊断） |
 |---|---|---|---|
 | host | `zscamera-sdk-<ver>-linux-x86_64-host-dev.tar.gz` | — | `zscamera-tools-<ver>-linux-x86_64-host.tar.gz` |
+| s100 | `zscamera-sdk-<ver>-linux-aarch64-s100-dev.tar.gz` | `zscamera-runtime-<ver>-linux-aarch64-s100.tar.gz` | `zscamera-tools-<ver>-linux-aarch64-s100.tar.gz` |
 | orin-nx | `zscamera-sdk-<ver>-linux-aarch64-orin-nx-dev.tar.gz` | `zscamera-runtime-<ver>-linux-aarch64-orin-nx.tar.gz` | `zscamera-tools-<ver>-linux-aarch64-orin-nx.tar.gz` |
 | agx-thor | `zscamera-sdk-<ver>-linux-aarch64-agx-thor-dev.tar.gz` | `zscamera-runtime-<ver>-linux-aarch64-agx-thor.tar.gz` | `zscamera-tools-<ver>-linux-aarch64-agx-thor.tar.gz` |
 | rv1126b | `zscamera-sdk-<ver>-linux-aarch64-rv1126b-dev.tar.gz` | `zscamera-runtime-<ver>-linux-aarch64-rv1126b.tar.gz` | `zscamera-tools-<ver>-linux-aarch64-rv1126b.tar.gz` |
 
-> v1.0.4 实际发布 host / agx-thor；orin-nx 1.0.4 待 Orin NX 板端构建验收后补发，
-> 在此之前使用 v1.0.1 的 orin-nx 资产。rv1126b 包在 P3 板端验收后发布。
-> 公开包不包含模型/engine，runtime 的 `models/README.md` 说明获取方式。
+> v1.1.0 实际发布 host / s100；agx-thor 继续使用 v1.0.4，orin-nx 继续使用
+> v1.0.1。rv1126b 包在 P3 板端验收后发布。公开包不包含模型/engine/S100 `.hbm`/
+> 标定文件，runtime 的 `models/README.md` 说明获取方式；S100 还需单独提供当前
+> 模组标定 JSON。
 
 选择规则：
 
@@ -78,7 +82,7 @@ zscamera-sdk-<ver>-.../
 ```text
 zscamera-runtime-<ver>-.../
 ├── bin/zscamera_stream        # 板端常驻程序（UVDP v2 服务端）
-├── config/<target>.conf       # 目标配置（orin-nx 另带 orin_nx_ros.conf）
+├── config/<target>.conf       # 目标配置（s100 为 s100.conf；orin-nx 另带 orin_nx_ros.conf）
 ├── models/README.md           # 公开包不随附模型；说明获取/生成方式
 └── docs/                      # 部署、协议、标定文档
 ```
@@ -113,7 +117,11 @@ sudo /opt/zscamera/bin/zscamera_stream --config /opt/zscamera/config/<target>.co
 ```
 
 Orin NX 工具模式用 `orin_nx_vpi.conf`，ROS 模式用 `orin_nx_ros.conf`；AGX Thor 用
-`agx_thor.conf`。默认 UVDP v2 端口为 TCP `9600`。启动后用工具确认：
+`agx_thor.conf`；S100 用 `s100.conf`。S100 通过 `--calib <stereo_calib.json>` 加载
+当前模组标定、`--model <dstereo_s100_320_640_352_v2.4.hbm>` 加载 Horizon 模型；
+`calib.flash.enabled=false`、`ota.enabled=false`，S100 当前校正为 CPU NV12 remap
+（BSP 未开放 GDC/VDSP remap 后端，属 LEVEL 3 降级）。默认 UVDP v2 端口为 TCP
+`9600`。启动后用工具确认：
 
 ```bash
 zscamera_probe <board-ip>:9600
@@ -158,6 +166,8 @@ dev 包提供静态库 `libzscamera.a` 与 CMake 配置，客户程序静态链�
 
 | SDK | UVDP | 目标 | 系统 | VPI | TensorRT | RKNN | 模型 | ZSViewer |
 |---|---|---|---|---|---|---|---|---|
+| 1.1.0 | 2 | host | Ubuntu 22.04+ | — | — | — | 桩/回放 | 2.2.0 |
+| 1.1.0 | 2 | s100 | RDK S100P / Ubuntu 22.04.5 / kernel 6.1.158-rt | — | — | —（BPU 2.2.15 / JPU） | 不随公开包（`.hbm`） | 2.2.0 |
 | 1.0.x | 2 | host | Ubuntu 22.04+ | — | — | — | 桩/回放 | 2.1.4 |
 | 1.0.x | 2 | orin-nx | JetPack 6.2 / L4T 36.x | 3.x | 10.x | — | 不随公开包 | 2.1.4 |
 | 1.0.x | 2 | agx-thor | JetPack 7.x / L4T 39.x | 4.x | 10.x | — | 不随公开包 | 2.1.4 |
@@ -195,7 +205,7 @@ dev 包提供静态库 `libzscamera.a` 与 CMake 配置，客户程序静态链�
 
 ### 7.1 发布前
 
-1. 内部源码仓库打 tag `vX.Y.Z`，确认主机单测、三平台交叉编译通过。
+1. 内部源码仓库打 tag `vX.Y.Z`，确认主机单测与受影响目标编译/测试通过（S100 在 RDK S100P 原生构建）。
 2. 在对应构建机/板端生成 `dist/<version>/` 资产。
 3. 板上跑发布检查单（见 [`docs/maintenance.md`](docs/maintenance.md)）：
    双目出流、深度有效、META/标定、控制命令、断线重连、30 分钟 soak。

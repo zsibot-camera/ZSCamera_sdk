@@ -7,7 +7,7 @@
 | 仓库 | 职责 | 可见性 |
 |---|---|---|
 | 内部研发仓库（不对外） | 源码、测试、构建、内部文档、出包脚本 | 内部 |
-| `/home/zsxc/zzq_work/6.github/ZSCamera_sdk` | 文档、manifest、校验和、Release 二进制 | 按需（当前私有） |
+| `6.github/ZSCamera_sdk`（交付仓库） | 文档、manifest、校验和、Release 二进制 | 按需（当前私有） |
 
 硬规则：
 
@@ -48,7 +48,7 @@
 
 - [ ] 内部源码仓库 `git status` 干净，tag 已打 `vX.Y.Z`。
 - [ ] 主机 `ctest` 全绿；协议一致性、标定 golden、Flash 回读测试通过。
-- [ ] `orin-nx`、`agx-thor`、`rv1126b` 交叉编译通过，无新增 warning 阻断。
+- [ ] `orin-nx`、`agx-thor`、`rv1126b` 交叉编译通过；`s100` 在 RDK S100P 原生构建通过，无新增 warning 阻断。
 - [ ] 版本号、`VERSION`、`CHANGELOG.md`、协议文档一致。
 - [ ] 公开头文件只依赖标准库/系统库，不含平台宏改变类布局。
 
@@ -76,6 +76,8 @@
 - [ ] 目标板特有项：
   - Orin NX：VPI3 路径、无 FSYNC 时左右目配对。
   - AGX Thor：VPI4 自有图像路径，确认无 NVBUFFER 导入；GMSL 无停帧。
+  - S100：双 OG02D10 NV12 采集、BPU 深度与 JPU 编码生效、JSON 标定与 `.hbm` 路径、
+    GDC/VDSP 是否已由 BSP 开放；当前模组是否完成正式标定。
   - RV1126B：RGA 旋转/校正、MPP 编码、RKNN 模型、Flash 标定。
 
 ### 3.4 文档与 manifest
@@ -90,7 +92,7 @@
 ## 4. 发布操作
 
 ```bash
-cd /home/zsxc/zzq_work/6.github/ZSCamera_sdk
+cd <delivery-repo>
 
 # 文档与 manifest
 git add README.md CHANGELOG.md docs manifests

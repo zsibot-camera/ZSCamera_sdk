@@ -3,6 +3,58 @@
 本文件遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 格式，
 版本号遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
+## [1.1.0] - 2026-12-21
+
+### Added
+
+- **RDK S100P 平台适配**：SDK 新增 `PlatformKind::S100` / `s100` profile、
+  `config/s100.conf` 与 `s100` 构建 preset；新增 Horizon BPU 深度引擎
+  `S100DepthEngine`（后端 `s100_bpu`，hbDNN/hbUCP，输入/输出 NV12/深度与
+  模型 stride 校验）、Horizon JPU 硬件 JPEG 编码 `JpuJpegEncoder`（NV12 直编，
+  失败 3 次回退 OpenCV）、NV12 校正输入支持与 `source.capture_format=nv12`。
+  `ZSCAMERA_WITH_BPU` / `ZSCAMERA_WITH_JPU` 编译选项；能力声明含 `bpu`、
+  `hb_dnn`、`jpu`。
+- 交付新增 `s100` 目标的 dev/runtime/tools 包，runtime 仅携带 `s100.conf`；
+  `host` 目标同步重建。`scripts/package.sh` 支持 `--preset s100`，公开文档增加
+  `docs/platform-s100.md`。
+- 设备状态/探测输出扩展 `bpu`、`jpu` 构建与能力字段。
+
+### Compatibility
+
+- SDK 1.1.0，UVDP proto 2（与 1.0.x 相同）；S100 最低工具版本 ZSViewer 2.2.0，
+  其他目标最低 ZSViewer 2.1.4。
+- S100：RDK S100P V1P0 / Ubuntu 22.04.5 / 内核 6.1.158-rt，Horizon BPU 单核
+  `nash-e`（hbDNN 3.13.6 / BPU lib 2.2.15）、JPU（`/dev/jpu`）。
+- S100 深度模型 `dstereo_s100_320_640_352_v2.4.hbm`（HBDK 4.2.11 / HMCT 2.4.1）
+  与独立 Horizon `.hbm` 模型不随公开包分发；需向交付人员获取或按
+  `docs/build.md` 在目标板生成。
+- S100 当前校正为 CPU NV12 remap（640×352，Y/UV 双线程）：板端 `HB_UCP_ENABLE_GDC_BACKEND_CORE_NUM`
+  上限为 0、remap 提交返回 `-100001`，`/dev/vdsp0` 不可用，属于硬件路径不可用后的
+  LEVEL 3 降级；实测 3.48–3.60 ms/对（277–289 fps）。
+- `agx-thor` 继续使用 v1.0.4，`orin-nx` 继续使用 v1.0.1；本版未在对应板端重建。
+
+### Known Issues
+
+- **S100 当前模组没有正式标定**：验证使用临时借用标定，校正图存在几何错位，
+  深度/点云数值不可作为精度验收；正式交付前必须重新标定当前模组并替换
+  `--calib` / `calib.file`。公开包不包含标定文件。
+- S100 Flash 标定（A/B slot + sequence/CRC）与 OTA 尚未启用
+  （`calib.flash.enabled=false`、`ota.enabled=false`）。
+- S100 模型 `disp/spx` 的 `initdisp/initspx` 不确定度掩码尚未启用；低置信度区域
+  可能保留噪声，需后续对齐 `uncertainty_th` 后开启。
+- 公开包不随附模型/engine/标定文件；S100 `.hbm` 与 BPU 固件/驱动版本绑定，
+  升级 S100 系统后需重新确认并复测。
+
+### Verified
+
+- 主机 `ctest` 33/33；S100 板端原生构建（BPU+JPU）`ctest` 33/33。
+- S100 双 OG02D10 1920×1280 NV12 @ 30 fps，GMSL2 FSYNC skew 实测约 18 µs；
+  彩色流 JPEG（JPU）30 fps，深度 640×352 `u16_mm_zlib` 15 fps、`dropped=0`；
+  独立推理约 10.3–11.2 ms，深度有效像素约 100%（临时标定）。
+- 包检查：5 个资产无 `src/`、`tests/`、`scripts/`、`CMakeCache.txt`、`.debug`、
+  内部路径；host dev 包 `find_package(zscamera)` 编译运行输出
+  `zscamera 1.1.0 platform=s100`。
+
 ## [1.0.4] - 2026-12-08
 
 1.0.2 / 1.0.3 为内部迭代版本，未单独公开发布；本版汇总 1.0.1 以来的改动并加入

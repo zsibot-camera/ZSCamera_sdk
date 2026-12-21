@@ -15,7 +15,7 @@ zscamera-<kind>-<version>-<os>-<arch>-<target>[-<variant>].tar.gz
 | `version` | `1.0.4`、`1.1.0-rc.1` | 不带 `v` 前缀；tag 才带 `v` |
 | `os` | `linux` | 当前只发布 Linux |
 | `arch` | `x86_64` / `aarch64` | host 为 x86_64，板端为 aarch64 |
-| `target` | `host` / `orin-nx` / `agx-thor` / `rv1126b` | 一个包只服务一个目标 |
+| `target` | `host` / `s100` / `orin-nx` / `agx-thor` / `rv1126b` | 一个包只服务一个目标 |
 | `variant` | `dev` | 仅 sdk 包使用；runtime/tools 不需要 |
 
 示例：
@@ -25,12 +25,13 @@ zscamera-sdk-1.0.4-linux-aarch64-agx-thor-dev.tar.gz
 zscamera-runtime-1.0.4-linux-aarch64-agx-thor.tar.gz
 zscamera-tools-1.0.4-linux-aarch64-agx-thor.tar.gz
 zscamera-models-1.0.4-agx-thor.tar.gz
+zscamera-runtime-1.1.0-linux-aarch64-s100.tar.gz
 ```
 
 禁止的命名：
 
 - `zscamera-all.tar.gz`、`zscamera-latest.tar.gz`（无法判断目标和版本）
-- `zscamera-orin-thor.tar.gz`（Orin/Thor 不可共用）
+- `zscamera-orin-thor.tar.gz`（Orin/Thor 不可共用；S100 也必须使用 s100 目标包）
 - 版本号和 tag 不一致的包
 
 ## 2. 包内容
@@ -57,7 +58,7 @@ LICENSE  NOTICE  VERSION
 
 ```text
 bin/zscamera_stream
-config/<target>.conf        目标 profile（orin-nx 另带 orin_nx_ros.conf）
+config/<target>.conf        目标 profile（s100 为 s100.conf；orin-nx 另带 orin_nx_ros.conf）
 models/README.md            公开包不随附模型/engine；说明获取与生成方式
 docs/                       部署、协议、标定文档
 LICENSE  NOTICE  VERSION
@@ -86,12 +87,12 @@ LICENSE  NOTICE  VERSION
 只在模型单独升级、且客户不需要整包升级时发布。必须包含：
 
 ```text
-models/<model>.rknn | <model>.engine | <model>.onnx
+models/<model>.rknn | <model>.engine | <model>.hbm | <model>.onnx
 MODEL_INFO                  版本、输入尺寸、精度、目标、生成命令、校验和
 LICENSE  NOTICE
 ```
 
-禁止把 Orin 的 engine 放进 Thor 包，或把 FP32/FP16 版本混在同一目录而不标注。
+禁止把 Orin 的 engine 放进 Thor 包，或把 FP32/FP16 版本混在同一目录而不标注；S100 的 Horizon `.hbm` 也不得与 TensorRT engine/RKNN 混用。
 
 ## 3. 资产清单 manifest
 

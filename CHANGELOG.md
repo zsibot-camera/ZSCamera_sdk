@@ -3,6 +3,104 @@
 本文件遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 格式，
 版本号遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
+## [1.0.6] - 2026-12-28
+
+### Added
+
+- **Orin NX 三档深度模型**：`depth.model_tier = light | balanced | performance`
+  与 `depth.model.<tier>` 配置（统一 768×512 输入、输出像素视差，共用 `las2_trt`
+  后端）；`light` 为 LAS2-M d128 stage2（6.84M），`balanced` 为
+  WAFT-Pico-DA3-1iter-vitn（8.84M，默认），`performance` 为 WAFT-Tiny-DA3 1it
+  （19.33M）。`depth.model_tier` 优先于 `depth.model`，`--model` 优先级最高并禁用
+  热切换；UVDP v2 `depth.model.get` / `depth.model.set` 支持加载校验成功后热切换并
+  写回当前配置，失败保留旧 engine。
+- **Orin NX 1.0.6 生产包**：首次发布 `orin-nx-hw` 构建的 dev/runtime/tools 包
+  （VPI3 + NVBUF + NVJPEG + TensorRT 10.x）；runtime 同时提供工具流
+  `orin_nx_vpi.conf` 与 ROS `orin_nx_ros.conf`，两份配置分离。
+- **ROS 2 DDS 标定与档位接口**：`zscamera_ros` 1.0.6 新增 latched `/calibration`
+  （reliable + transient_local），发布统一标定 JSON
+  （`valid/source/format/sequence/crc32/baseline_m/data`）；新增
+  `GetDepthTier`/`SetDepthTier` 服务（默认 `get_depth_tier`/`set_depth_tier`）；
+  `/status` 补充 `calibration_source`、`calibration_sequence`、`calibration_crc32`
+  与 `depth_model`。`source:=local` 进程内热切换并写回 `orin_nx_ros.conf`；
+  `source:=uvdp` 转发设备端并持久化工具流配置；配置无写权限时应用成功并报告
+  `persisted=false`。ROS deb `postinst` 将 `/opt/zscamera/config` 设为 sticky
+  组写并让服务账号拥有 `*_ros.conf`。
+- **Orin NX Flash 标定配套**：模组 UVC1 A/B slot（`/dev/i2c-2`、ISP `0x20`）
+  读写经 ZSViewer 2.1.6 标定页/CLI 与 `zscamera_calib` 联合验证；写入切槽、
+  sequence/CRC 递增、写后回读，失败保留旧 slot；支持原子同步 SDK JSON 并生成
+  备份。
+- **S600 平台源码适配**（本版不发布公开包）：新增 `PlatformKind::S600` / `s600`
+  profile、`config/s600.conf`、`config/s600_linktest.conf`（无标定模组链路验证，
+  stub 640×352 占位深度）、`s600` CMake preset 与打包目标；`s600_bpu` 为
+  `S100DepthEngine` 在 S600 上的注册别名（共享 Horizon hbDNN/hbUCP 与 JPU 路径）；
+  `StubDepthEngine` 支持按配置 `depth.input_width/input_height` 输出深度尺寸。
+- **文档**：新增 `docs/depth-model-tiers.md`；同步 `README.md`、
+  `docs/protocol-v2.md`、`docs/tool-integration.md`、`docs/porting.md`、
+  `docs/architecture.md`、`docs/calibration.md`、`docs/deb-packaging.md`、
+  `docs/release-checklist.md`、`docs/platform-s600.md` 与 ROS 操作手册；交付包
+  文档列表加入 `depth-model-tiers.md`、`platform-s600.md`；`--models-dir` 过滤
+  `*_src`/`*.py`/`*.pyc` 并为模型文件生成 `SHA256SUMS`。
+
+### Compatibility
+
+- SDK 1.0.6，UVDP proto 2（与 1.0.x 相同，头布局/帧格式/控制方法语义不变）；
+  最低 ZSViewer 版本 **2.1.6**（Orin 三档 CLI/Flash 标定/S600 识别与 ROS 配套）。
+  S100 继续使用 SDK 1.0.5 + ZSViewer 2.1.5；AGX Thor 继续使用 1.0.4；RV1126B
+  未公开发布。
+- Orin NX：JetPack 6.2 / L4T 36.x，VPI3/VIC，TensorRT 10.x；三档 engine 必须在
+  Orin NX 上生成并与 TensorRT/GPU 匹配，禁止用于 AGX Thor；公开包不随附 engine。
+- ROS 2 Humble：`zscamera_ros` 1.0.6；`source:=local`/`source:=uvdp` 均提供
+  `/calibration` 与 `get_depth_tier`/`set_depth_tier`；`source:=local` 写回
+  `orin_nx_ros.conf`，`source:=uvdp` 写回 `orin_nx_vpi.conf`，两者分离。
+- S600：RDK S600 MCB V0p2 / Ubuntu 24.04.3 / kernel 6.1.158-rt，Horizon BPU/hbDNN
+  + JPU，当前校正为 CPU NV12 remap（LEVEL 3）；本版无公开包，需 S600 原生 `.hbm`
+  与正式标定，RTC PPS 当前运行时置位且重启丢失。
+
+### Known Issues
+
+- **公开包不随附模型/engine/`.hbm`/标定**：Orin NX 三档 engine 需在目标板生成；
+  S100/S600 需分别提供原生 `.hbm` 与当前模组正式标定，S600 不可复用 S100 模型。
+- **S600 RTC PPS 未持久化**：当前板卡 MCU 固件上电未置位
+  `RTC_CTRL.PPSTRIGER_EN`（`0x23207000` bit16），需运行时写入后 FSYNC 才能锁相；
+  重启丢失。无 PPS 时双目自由漂移超过 1 ms 门限，表现为持续 capture timeout；
+  量产前需匹配 MCU 固件或内核持久化。禁止重载 `nv_max9295d`/`nv_max96712` 或
+  sysfs unbind/rebind。
+- **S600 无正式标定/无公开包**：`s600_linktest.conf` 使用 stub 占位深度，不用于
+  深度精度验收；当前模组未正式标定。
+- **S100 继续使用 1.0.5 包**：S100 正式标定缺失、GDC/VDSP 不可用、Flash/OTA/
+  深度档位热切换未启用等限制不变。
+- **工具流与 ROS 配置独立**：`orin_nx_vpi.conf` 与 `orin_nx_ros.conf` 的档位
+  切换分别持久化，不会自动同步；需要一致时分别切换或修改配置后重启服务。
+- Flash 标定只适用于 UVC1 Flash 模组；S100/S600 使用服务端 JSON 标定。
+
+### Verified
+
+- 主机：`ctest` 33/33；ROS 2 Humble `test_ros_interfaces` 4/4 通过（CTest 1/1）。
+- Orin NX 板端（JetPack 6.2 / L4T R36.4.3）：原生构建（VPI3 + NVBUF + NVJPEG）
+  `ctest` 33/33；runtime `--print-profile` 为 `platform.kind=orin_nx`、
+  `build.vpi/nvbuf/tensorrt/nvjpeg=true`；dev `find_package(zscamera)` 输出 `1.0.6`。
+- Orin NX ROS DDS 真实相机：`source:=local` `/calibration` 收到 `valid=true,
+  source=flash, sequence=3, crc32=521958554, baseline_m=0.059078821552731794`
+  的 29 字段 KB4 标定，三档热切换 `balanced→light 518.9 ms`、
+  `light→performance 1288.7 ms`、`performance→balanced 1339.4 ms`，`persisted=true`
+  写回 `orin_nx_ros.conf`；`source:=uvdp` `/calibration` `source=flash, sequence=3,
+  crc32=0x1F1C749A`，`set balanced 1151.4 ms`、`performance 2105.9 ms`、
+  `light 495.1 ms` 全部 `persisted=true, restart_required=false`，彩色/深度持续
+  发布，V4L2 约 30 fps。
+- Orin NX Flash 标定（ZSViewer 2.1.6 界面/CLI）：读取槽 A seq3 CRC `0x1F1C749A`；
+  写入槽 B seq4 CRC `0x7EDB2186`、再写槽 A seq5 CRC `0x2D513C99`，回读 29 字段
+  一致（KB4、baseline 59.0763 mm、image 1920×1280、rectified 768×512）；SDK JSON
+  原子同步并生成 `.bak-20261228_171943`；空 sudo 密码明确报错。
+- S600 源码适配验证（不发布公开包）：原生构建 `ctest` 33/33；`--print-profile`
+  为 `platform.kind=s600`、`platform.depth=s600_bpu`、`build.bpu/jpu=true`；
+  RTC PPS 置位后 FSYNC skew avg 0.081 ms / max 0.121 ms（n=7900、
+  `skew_drops=0`、30.00 fps）；UVDP v2 抓包左/右/深度 30.10/30.00/30.00 fps；
+  ZSViewer 录制 151/151 三元组完整配对、深度有效 100%。
+- 交付包检查：5 个资产无 `src/`、`tests/`、`scripts/`、`CMakeCache`、`.debug`、
+  内部路径；host/Orin dev `find_package(zscamera)` 编译运行输出 `1.0.6`；
+  `SHA256SUMS` 自检通过。
+
 ## [1.0.5] - 2026-12-21
 
 ### Added

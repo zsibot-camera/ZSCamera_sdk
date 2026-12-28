@@ -48,9 +48,10 @@
 
 - [ ] 内部源码仓库 `git status` 干净，tag 已打 `vX.Y.Z`。
 - [ ] 主机 `ctest` 全绿；协议一致性、标定 golden、Flash 回读测试通过。
-- [ ] `orin-nx`、`agx-thor`、`rv1126b` 交叉编译通过；`s100` 在 RDK S100P 原生构建通过，无新增 warning 阻断。
+- [ ] `orin-nx`（VPI3 + NVBUF + NVJPEG）在 Orin NX 板端原生构建/`ctest` 通过；`s100`、`s600` 在对应 RDK 板端原生构建通过；`agx-thor` 交叉编译/板端构建通过；`rv1126b` 交叉编译通过。
 - [ ] 版本号、`VERSION`、`CHANGELOG.md`、协议文档一致。
 - [ ] 公开头文件只依赖标准库/系统库，不含平台宏改变类布局。
+- [ ] ROS 2 `zscamera_ros` 主机接口测试（`PYTEST_DISABLE_PLUGIN_AUTOLOAD=1` 隔离第三方 pytest 插件）通过；`/calibration`、`GetDepthTier`、`SetDepthTier` 与 `orin_nx_ros.conf` 写回验证。
 
 ### 3.2 出包
 
@@ -69,15 +70,25 @@
 - [ ] `zscamera_stream` 启动，`zscamera_probe <ip>:9600` 能拿到 `HELLO_ACK` 和 `META`。
 - [ ] 左/右目出流稳定，帧率符合配置，时间戳单调且为 UTC ns。
 - [ ] 深度有效：近/中/远距离有合理值，无整帧 0/全无效。
-- [ ] 标定：Flash 有参数时能加载；无参数时不崩溃、不阻塞出流，`META` 标记未标定。
-- [ ] 控制：`device.status`、`stream.start/stop`、`calib.get` 正常。
+- [ ] 标定：Flash 有参数时能加载；无参数时不崩溃、不阻塞出流，`META` 标记未标定；
+      写入走另一 slot + sequence/CRC 递增 + 回读校验，失败保留旧 slot。
+- [ ] 控制：`device.status`、`stream.start/stop`、`calib.get`、`depth.model.get/set` 正常；
+      三档切换保持彩色/采集不中断，失败返回 `engine_unavailable` 并保留旧 engine。
 - [ ] 断线重连：客户端断开/重连后能恢复，服务端不泄漏 fd/线程。
-- [ ] 30 分钟 soak：RSS、fd、VPI/GPU 错误、温度无异常。
+- [ ] 30 分钟 soak：RSS、fd、VPI/GPU/BPU 错误、温度无异常。
 - [ ] 目标板特有项：
-  - Orin NX：VPI3 路径、无 FSYNC 时左右目配对。
-  - AGX Thor：VPI4 自有图像路径，确认无 NVBUFFER 导入；GMSL 无停帧。
+  - Orin NX：VPI3 路径、无 FSYNC 时左右目配对；`orin_nx_vpi.conf` 与
+    `orin_nx_ros.conf` 配置分离；ROS `source:=local`/`source:=uvdp` 的
+    `/calibration`（reliable + transient_local）、`get_depth_tier`/`set_depth_tier`
+    与 `/status` 字段；Flash 标定 A/B 写入/回读与 SDK JSON 同步备份；工具流/ROS
+    两侧档位持久化互不改写对方配置。
+  - AGX Thor：VPI4 自有图像路径，确认无 NVBUFFER 导入；GMSL 无停帧；不要在排查中
+    重载 serdes 驱动。
   - S100：双 OG02D10 NV12 采集、BPU 深度与 JPU 编码生效、JSON 标定与 `.hbm` 路径、
     GDC/VDSP 是否已由 BSP 开放；当前模组是否完成正式标定。
+  - S600：双 OG02D10 NV12 采集、JPU 编码、RTC PPS 置位后的 FSYNC skew 与无
+    capture timeout；无标定模组用 `s600_linktest.conf` 仅验证 UVDP 链路与占位深度；
+    正式深度需 S600 原生 `.hbm` 与当前模组标定；禁止重载 serdes 驱动。
   - RV1126B：RGA 旋转/校正、MPP 编码、RKNN 模型、Flash 标定。
 
 ### 3.4 文档与 manifest
@@ -85,9 +96,11 @@
 - [ ] `README.md` 下载表、版本矩阵、最低系统/工具版本更新。
 - [ ] `CHANGELOG.md` 按 Keep a Changelog 写清新增/变更/修复/已知问题。
 - [ ] `docs/compatibility.md` 更新 SDK/协议/系统/VPI/TRT/RKNN/模型/工具版本。
-- [ ] `manifests/v<ver>.json` 资产名、大小、sha256、目标、依赖版本完整。
+- [ ] `manifests/v<ver>.json` 资产名、大小、sha256、目标、依赖版本完整；同时作为 Release
+      资产上传为 `v<ver>.json`（内容一致）。
 - [ ] `manifests/latest.json` 在发布验证后指向新稳定版。
-- [ ] 包内 `docs/protocol-v2.md`、`docs/api` 与源码版本一致。
+- [ ] 包内 `docs/protocol-v2.md`、`docs/depth-model-tiers.md`、`docs/platform-s*.md`
+      与源码版本一致；最低 ZSViewer 版本与工具交付说明一致。
 
 ## 4. 发布操作
 
@@ -95,13 +108,14 @@
 cd <delivery-repo>
 
 # 文档与 manifest
-git add README.md CHANGELOG.md docs manifests
-git commit -m "release: vX.Y.Z"
+git add README.md CHANGELOG.md VERSION docs manifests
+git commit -m "release: ZSCamera SDK vX.Y.Z"
 git push origin main
 
 # tag + Release（资产只增不改）
 git tag vX.Y.Z
 git push origin vX.Y.Z
+cp manifests/vX.Y.Z.json /path/to/dist/X.Y.Z/vX.Y.Z.json
 gh release create vX.Y.Z /path/to/dist/X.Y.Z/* \
   --title "ZSCamera SDK vX.Y.Z" \
   --notes-file docs/release-notes-vX.Y.Z.md
@@ -172,3 +186,5 @@ rm -rf "$tmp"
 | engine 与板端 TensorRT 不匹配 | 重新生成对应 engine；在 Release 说明写清最低 TRT/GPU |
 | 客户按旧协议连接新固件 | 明确提示协议 v2 不兼容，要求升级工具/固件；不要偷偷兼容 v1 |
 | Flash 标定写坏 | 使用另一 slot 回滚；检查 sequence/CRC 和回读校验 |
+| S600 无帧/持续 capture timeout | 检查 MCU RTC PPS（`RTC_CTRL.PPSTRIGER_EN`，重启丢失）；规划 MCU 固件/内核持久化；禁止重载 serdes 驱动 |
+| Orin 三档切换后深度异常 | 核对 engine 文件名/sha256、TensorRT/GPU 版本，禁止 Orin/Thor engine 混用；必要时切回旧档位或置空 `depth.model_tier` 单模型回退 |

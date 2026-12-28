@@ -15,18 +15,22 @@ zscamera-<kind>-<version>-<os>-<arch>-<target>[-<variant>].tar.gz
 | `version` | `1.0.4`、`1.0.5-rc.1` | 不带 `v` 前缀；tag 才带 `v` |
 | `os` | `linux` | 当前只发布 Linux |
 | `arch` | `x86_64` / `aarch64` | host 为 x86_64，板端为 aarch64 |
-| `target` | `host` / `s100` / `orin-nx` / `agx-thor` / `rv1126b` | 一个包只服务一个目标 |
+| `target` | `host` / `s100` / `s600` / `orin-nx` / `agx-thor` / `rv1126b` | 一个包只服务一个目标 |
 | `variant` | `dev` | 仅 sdk 包使用；runtime/tools 不需要 |
 
 示例：
 
 ```text
-zscamera-sdk-1.0.4-linux-aarch64-agx-thor-dev.tar.gz
-zscamera-runtime-1.0.4-linux-aarch64-agx-thor.tar.gz
-zscamera-tools-1.0.4-linux-aarch64-agx-thor.tar.gz
-zscamera-models-1.0.4-agx-thor.tar.gz
+zscamera-sdk-1.0.6-linux-x86_64-host-dev.tar.gz
+zscamera-tools-1.0.6-linux-x86_64-host.tar.gz
+zscamera-sdk-1.0.6-linux-aarch64-orin-nx-dev.tar.gz
+zscamera-runtime-1.0.6-linux-aarch64-orin-nx.tar.gz
+zscamera-tools-1.0.6-linux-aarch64-orin-nx.tar.gz
 zscamera-runtime-1.0.5-linux-aarch64-s100.tar.gz
 ```
+
+> `s600` 目标名称为源码适配预留；当前缺少 S600 原生 `.hbm`/正式标定且 RTC PPS
+> 未持久化，不发布公开包。
 
 禁止的命名：
 
@@ -42,8 +46,8 @@ zscamera-runtime-1.0.5-linux-aarch64-s100.tar.gz
 include/zscamera/           公开 API 头文件
 lib/libzscamera.a           预编译静态库
 lib/cmake/zscamera/         zscameraConfig.cmake 等
-share/zscamera/config/      各目标参考配置
-docs/                       协议、标定、移植与安装说明
+share/zscamera/config/      各目标参考配置（含 Orin/S100/S600 配置）
+docs/                       协议、标定、三档模型、S600 适配与安装说明
 LICENSE  NOTICE  VERSION
 ```
 
@@ -58,9 +62,9 @@ LICENSE  NOTICE  VERSION
 
 ```text
 bin/zscamera_stream
-config/<target>.conf        目标 profile（s100 为 s100.conf；orin-nx 另带 orin_nx_ros.conf）
+config/                     目标配置（orin-nx 为 orin_nx_vpi.conf + orin_nx_ros.conf；s100 为 s100.conf）
 models/README.md            公开包不随附模型/engine；说明获取与生成方式
-docs/                       部署、协议、标定文档
+docs/                       部署、协议、标定、三档模型、S600 适配文档
 LICENSE  NOTICE  VERSION
 ```
 
@@ -138,6 +142,8 @@ LICENSE  NOTICE
 - 目标版本、模型版本、最低系统版本以资产为单位记录，不使用全局默认值。
 
 `manifests/v<version>.json` 只需要 `version` 及其 `assets`，结构与上面对应。
+每个 Release 同时上传 `v<version>.json` 资产，内容与仓库 `manifests/v<version>.json`
+一致，方便客户随包归档核对。
 
 ## 4. 校验和
 
@@ -193,3 +199,5 @@ tar -tzf zscamera-sdk-<ver>-...-dev.tar.gz | grep -E '(^|/)src/|\.debug$|CMakeCa
 - `nm --defined-only lib/libzscamera.a` 不含内部符号前缀（如 `rill::`），只导出公开 API 符号。
 - `readelf -p .comment`、`strings` 不泄露用户名/主机名/内部路径。
 - dev 包能用 `find_package(zscamera)` 编译并链接一个最小程序。
+- Orin NX runtime 需同时包含 `orin_nx_vpi.conf` 与 `orin_nx_ros.conf`；debian 打包
+  只随包分发公开配置与文档，不携带源码、测试、脚本或调试符号。

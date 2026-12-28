@@ -1,0 +1,68 @@
+{
+  "version": "1.0.6",
+  "tag": "v1.0.6",
+  "date": "2026-12-28",
+  "protocol": 2,
+  "status": "stable",
+  "targets": [
+    "host",
+    "orin-nx"
+  ],
+  "assets": [
+    {
+      "name": "zscamera-runtime-1.0.6-linux-aarch64-orin-nx.tar.gz",
+      "kind": "runtime",
+      "target": "orin-nx",
+      "os": "linux",
+      "arch": "aarch64",
+      "size": 603907,
+      "sha256": "da902724f28a2150fb213d06dbcfd7264317d988d37c6438392c9f7527152421",
+      "min_system": "JetPack 6.2 / L4T 36.x",
+      "model_version": null
+    },
+    {
+      "name": "zscamera-sdk-1.0.6-linux-aarch64-orin-nx-dev.tar.gz",
+      "kind": "sdk",
+      "target": "orin-nx",
+      "os": "linux",
+      "arch": "aarch64",
+      "size": 973952,
+      "sha256": "a7a8e8675190eacfd1f72a36a019f31de204485c8ae35dd8146a386c65bd8c14",
+      "min_system": "JetPack 6.2 / L4T 36.x",
+      "model_version": null
+    },
+    {
+      "name": "zscamera-sdk-1.0.6-linux-x86_64-host-dev.tar.gz",
+      "kind": "sdk",
+      "target": "host",
+      "os": "linux",
+      "arch": "x86_64",
+      "size": 933629,
+      "sha256": "f451b355bbaaf95bf11d5eaee0c8f94df9c51709c2527a21e487d62d3c900481",
+      "min_system": "Ubuntu 22.04+ (x86_64)",
+      "model_version": null
+    },
+    {
+      "name": "zscamera-tools-1.0.6-linux-aarch64-orin-nx.tar.gz",
+      "kind": "tools",
+      "target": "orin-nx",
+      "os": "linux",
+      "arch": "aarch64",
+      "size": 696360,
+      "sha256": "39066576d7e3c610cb072a3c5771554b2c865a7381baefba368de15c06a2664b",
+      "min_system": "JetPack 6.2 / L4T 36.x",
+      "model_version": null
+    },
+    {
+      "name": "zscamera-tools-1.0.6-linux-x86_64-host.tar.gz",
+      "kind": "tools",
+      "target": "host",
+      "os": "linux",
+      "arch": "x86_64",
+      "size": 685579,
+      "sha256": "7691a22d1a34e7dfe3dd662a8d88ae166b3638fbbf38f0ed77d57796e6bedc53",
+      "min_system": "Ubuntu 22.04+ (x86_64)",
+      "model_version": null
+    }
+  ]
+}
